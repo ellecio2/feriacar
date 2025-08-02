@@ -59,7 +59,7 @@ async function bootstrap() {
     if (!client) {
       console.log('Cliente ya existe');
     } else {
-      console.log('✅ Cliente creado:', client.user.email);
+      console.log('✅ Cliente creado:', client.user?.email || 'Sin email');
     }
 
     // Crear vehículos de prueba

@@ -66,20 +66,10 @@ export class PublicApplicationsService {
         newClient.workplace = createDto.workplace;
         newClient.monthlyIncome = createDto.monthlyIncome;
         newClient.userId = undefined; // Cliente sin usuario
-        
-        // Asignar campos adicionales si existen en el DTO
-        newClient.firstName = createDto.firstName;
-        newClient.lastName = createDto.lastName;
-        newClient.email = createDto.email;
-        newClient.phone = createDto.phone;
 
         client = await queryRunner.manager.save(Client, newClient);
       } else {
         // Actualizar información del cliente existente si es necesario
-        if (createDto.firstName) client.firstName = createDto.firstName;
-        if (createDto.lastName) client.lastName = createDto.lastName;
-        if (createDto.email) client.email = createDto.email;
-        if (createDto.phone) client.phone = createDto.phone;
         if (createDto.address) client.address = createDto.address;
         if (createDto.workplace) client.workplace = createDto.workplace;
         if (createDto.monthlyIncome) client.monthlyIncome = createDto.monthlyIncome;

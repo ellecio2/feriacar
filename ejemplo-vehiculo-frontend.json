@@ -1,0 +1,21 @@
+{
+  "brand": "Honda",
+  "model": "Civic",
+  "year": 2020,
+  "color": "Gris",
+  "fuelType": "gasolina",
+  "transmission": "automática",
+  "engine": "1.8L 4 cilindros",
+  "doors": 5,
+  "seats": 5,
+  "mileage": 38500,
+  "plate": "ABC123",
+  "condition": "nuevo",
+  "description": "Vehículo en excelente estado, único dueño",
+  "accidentHistory": "",
+  "previousOwners": 0,
+  "originalPrice": 1350000,
+  "currentPrice": 1150000,
+  "minAcceptablePrice": 1050000,
+  "status": "disponible"
+}

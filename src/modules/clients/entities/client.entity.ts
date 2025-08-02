@@ -5,24 +5,24 @@ import { User } from '../../users/entities/user.entity';
 @Entity('clients')
 export class Client extends BaseEntity {
   @Column({ type: 'uuid', name: 'user_id', nullable: true, unique: true })
-  userId: string;
+  userId?: string;
 
   @OneToOne(() => User, { nullable: true })
   @JoinColumn({ name: 'user_id' })
-  user: User;
+  user?: User;
 
   @Column({ type: 'varchar', length: 20, unique: true })
   cedula: string;
 
   @Column({ type: 'date', nullable: true, name: 'birth_date' })
-  birthDate: Date;
+  birthDate?: Date;
 
   @Column({ type: 'text', nullable: true })
-  address: string;
+  address?: string;
 
   @Column({ type: 'varchar', length: 255, nullable: true })
-  workplace: string;
+  workplace?: string;
 
   @Column({ type: 'decimal', precision: 10, scale: 2, nullable: true, name: 'monthly_income' })
-  monthlyIncome: number;
+  monthlyIncome?: number;
 }

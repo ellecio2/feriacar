@@ -206,15 +206,17 @@ export class GpsOrdersService {
   private async createInstallationNotifications(order: GpsOrder): Promise<void> {
     const sale = await this.salesService.findOne(order.saleId);
     
-    // Notificar al cliente
+    // Notificar al cliente si tiene usuario asociado
     const client = await this.clientsService.findOne(sale.clientId);
-    await this.notificationsService.create({
-      userId: client.userId,
-      title: 'GPS Instalado',
-      message: 'El dispositivo GPS ha sido instalado en tu vehículo. Ya puedes retirar tu vehículo.',
-      type: 'gps_installed',
-      metadata: { orderId: order.id, deviceSerial: order.deviceSerial },
-    });
+    if (client.userId) {
+      await this.notificationsService.create({
+        userId: client.userId,
+        title: 'GPS Instalado',
+        message: 'El dispositivo GPS ha sido instalado en tu vehículo. Ya puedes retirar tu vehículo.',
+        type: 'gps_installed',
+        metadata: { orderId: order.id, deviceSerial: order.deviceSerial },
+      });
+    }
 
     // Notificar al dealer
     const dealer = await this.dealersService.findOne(sale.dealerId);
@@ -269,17 +271,19 @@ export class GpsOrdersService {
     order.installationDate = installationDate;
     const updatedOrder = await this.gpsOrderRepository.save(order);
 
-    // Notificar al cliente sobre la fecha programada
+    // Notificar al cliente sobre la fecha programada si tiene usuario asociado
     const sale = await this.salesService.findOne(order.saleId);
     const client = await this.clientsService.findOne(sale.clientId);
     
-    await this.notificationsService.create({
-      userId: client.userId,
-      title: 'Instalación de GPS Programada',
-      message: `La instalación de GPS está programada para el ${installationDate.toLocaleDateString()}`,
-      type: 'gps_scheduled',
-      metadata: { orderId: order.id, installationDate },
-    });
+    if (client.userId) {
+      await this.notificationsService.create({
+        userId: client.userId,
+        title: 'Instalación de GPS Programada',
+        message: `La instalación de GPS está programada para el ${installationDate.toLocaleDateString()}`,
+        type: 'gps_scheduled',
+        metadata: { orderId: order.id, installationDate },
+      });
+    }
 
     return updatedOrder;
   }

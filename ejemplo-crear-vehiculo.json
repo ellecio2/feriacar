@@ -1,0 +1,17 @@
+{
+  "brand": "Toyota",
+  "model": "Corolla",
+  "year": 2023,
+  "mileage": 15000,
+  "plate": "ABC123",
+  "color": "Blanco",
+  "fuel_type": "Gasolina",
+  "transmission": "Automática",
+  "engine": "1.6L",
+  "doors": 4,
+  "seats": 5,
+  "current_price": 85000.00,
+  "original_price": 90000.00,
+  "description": "Vehículo en excelente estado, único dueño, mantenimiento al día",
+  "status": "available"
+}

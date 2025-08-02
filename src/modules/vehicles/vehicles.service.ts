@@ -22,18 +22,50 @@ export class VehiclesService {
   ) {}
 
   async create(createVehicleDto: CreateVehicleDto, user: User): Promise<Vehicle> {
-    // Verificar que el dealer existe
-    const dealer = await this.dealersService.findOne(createVehicleDto.dealerId);
-
-    // Si el usuario es un dealer, verificar que sea su propio dealer
+    // Si no se proporciona dealerId, obtenerlo del usuario actual si es dealer
+    let dealerId = createVehicleDto.dealerId;
+    
     if (user.role === UserRole.DEALER) {
       const userDealer = await this.dealersService.findByUserId(user.id);
-      if (userDealer.id !== createVehicleDto.dealerId) {
-        throw new ForbiddenException('No puedes crear vehículos para otro dealer');
-      }
+      dealerId = userDealer.id;
+    } else if (!dealerId) {
+      throw new BadRequestException('dealerId es requerido para este tipo de usuario');
     }
 
-    const vehicle = this.vehicleRepository.create(createVehicleDto);
+    // Verificar que el dealer existe
+    const dealer = await this.dealersService.findOne(dealerId);
+
+    // Mapear los campos del frontend a los de la base de datos
+    const vehicleData = {
+      dealerId: dealerId,
+      brand: createVehicleDto.brand,
+      model: createVehicleDto.model,
+      year: createVehicleDto.year,
+      mileage: createVehicleDto.mileage,
+      plate: createVehicleDto.plate,
+      condition: createVehicleDto.condition,
+      color: createVehicleDto.color,
+      // Mapear fuelType (frontend) a fuelType (entidad)
+      fuelType: createVehicleDto.fuelType || createVehicleDto.fuel_type,
+      transmission: createVehicleDto.transmission,
+      engine: createVehicleDto.engine,
+      doors: createVehicleDto.doors,
+      seats: createVehicleDto.seats,
+      description: createVehicleDto.description,
+      accident: createVehicleDto.accident,
+      accidentDescription: createVehicleDto.accidentDescription,
+      // Mantener compatibilidad hacia atrás con accidentHistory
+      accidentHistory: createVehicleDto.accidentHistory,
+      previousOwners: createVehicleDto.previousOwners,
+      // Mapear precios con prioridad a los campos camelCase del frontend
+      originalPrice: createVehicleDto.originalPrice || createVehicleDto.original_price,
+      currentPrice: createVehicleDto.currentPrice || createVehicleDto.current_price,
+      minAcceptablePrice: createVehicleDto.minAcceptablePrice || createVehicleDto.min_acceptable_price,
+      // Status debe estar en minúsculas según el enum
+      status: createVehicleDto.status?.toLowerCase() as VehicleStatus || VehicleStatus.DISPONIBLE,
+    };
+
+    const vehicle = this.vehicleRepository.create(vehicleData);
     const savedVehicle = await this.vehicleRepository.save(vehicle);
 
     // Generar QR Code

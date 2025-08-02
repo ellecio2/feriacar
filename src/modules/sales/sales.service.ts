@@ -150,15 +150,17 @@ export class SalesService {
       metadata: { saleId: sale.id, vehicleId: vehicle.id },
     });
 
-    // Notificar al cliente
+    // Notificar al cliente si tiene usuario asociado
     const client = await this.clientsService.findOne(sale.clientId);
-    await this.notificationsService.create({
-      userId: client.userId,
-      title: '¡Felicitaciones por tu compra!',
-      message: `Tu compra del ${vehicle.brand} ${vehicle.model} ${vehicle.year} ha sido confirmada`,
-      type: 'purchase_confirmed',
-      metadata: { saleId: sale.id, vehicleId: vehicle.id },
-    });
+    if (client.userId) {
+      await this.notificationsService.create({
+        userId: client.userId,
+        title: '¡Felicitaciones por tu compra!',
+        message: `Tu compra del ${vehicle.brand} ${vehicle.model} ${vehicle.year} ha sido confirmada`,
+        type: 'purchase_confirmed',
+        metadata: { saleId: sale.id, vehicleId: vehicle.id },
+      });
+    }
 
     // Notificar al admin sobre la comisión
     const admins = await this.getUsersByRole(UserRole.ADMIN);
@@ -343,15 +345,17 @@ export class SalesService {
     // Actualizar estado del vehículo a ENTREGADO
     await this.vehiclesService.updateStatus(sale.vehicleId, VehicleStatus.ENTREGADO, user);
 
-    // Notificar al cliente
+    // Notificar al cliente si tiene usuario asociado
     const client = await this.clientsService.findOne(sale.clientId);
-    await this.notificationsService.create({
-      userId: client.userId,
-      title: 'Vehículo Entregado',
-      message: 'Tu vehículo ha sido entregado exitosamente. ¡Disfruta tu nueva compra!',
-      type: 'vehicle_delivered',
-      metadata: { saleId: sale.id },
-    });
+    if (client.userId) {
+      await this.notificationsService.create({
+        userId: client.userId,
+        title: 'Vehículo Entregado',
+        message: 'Tu vehículo ha sido entregado exitosamente. ¡Disfruta tu nueva compra!',
+        type: 'vehicle_delivered',
+        metadata: { saleId: sale.id },
+      });
+    }
 
     return sale;
   }

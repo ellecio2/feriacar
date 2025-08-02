@@ -362,7 +362,7 @@ export class ReportsService {
         id: sale.id,
         date: sale.createdAt,
         vehicle: `${sale.vehicle.brand} ${sale.vehicle.model} ${sale.vehicle.year}`,
-        client: sale.client.user.fullName,
+        client: sale.client.user?.fullName || 'Cliente sin usuario',
         dealer: sale.dealer.companyName,
         type: sale.saleType,
         price: NumberUtils.formatCurrency(Number(sale.salePrice)),
