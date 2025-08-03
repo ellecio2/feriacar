@@ -53,7 +53,7 @@ export class PublicService {
       const monthlyPayments = [12, 24, 36, 48, 60, 72, 84].map(months => {
         const payment = this.financeCompaniesService.calculateMonthlyPayment(
           vehicle.price,
-          company.interestRate || 12,
+          company.baseInterestRate || 12,
           months
         );
         
@@ -68,7 +68,7 @@ export class PublicService {
       return {
         financeCompanyId: company.id,
         financeCompanyName: company.companyName,
-        interestRate: company.interestRate || 12,
+        interestRate: company.baseInterestRate || 12,
         maxFinanceMonths: company.maxFinanceMonths || 84,
         monthlyPayments,
       };
@@ -154,7 +154,7 @@ export class PublicService {
       ? await this.financeCompaniesService.findOne(calculateDto.financeCompanyId)
       : null;
 
-    const interestRate = financeCompany?.interestRate || calculateDto.interestRate || 12;
+    const interestRate = financeCompany?.baseInterestRate || calculateDto.interestRate || 12;
     const amountToFinance = vehicle.price - (calculateDto.downPayment || 0);
 
     if (amountToFinance <= 0) {
@@ -205,7 +205,7 @@ export class PublicService {
       financeCompany: financeCompany ? {
         id: financeCompany.id,
         name: financeCompany.companyName,
-        interestRate: financeCompany.interestRate,
+        interestRate: financeCompany.baseInterestRate,
         maxMonths: financeCompany.maxFinanceMonths,
       } : null,
       amortizationPreview: amortizationTable.slice(0, 6), // Primeros 6 meses
@@ -253,18 +253,18 @@ export class PublicService {
     const amountToFinance = vehiclePrice - downPayment;
 
     return financeCompanies
-      .filter(company => company.maxFinanceMonths >= months)
+      .filter(company => (company.maxFinanceMonths || 84) >= months)
       .map(company => {
         const monthlyPayment = this.financeCompaniesService.calculateMonthlyPayment(
           amountToFinance,
-          company.interestRate || 12,
+          company.baseInterestRate || 12,
           months
         );
 
         return {
           financeCompanyId: company.id,
           financeCompanyName: company.companyName,
-          interestRate: company.interestRate || 12,
+          interestRate: company.baseInterestRate || 12,
           monthlyPayment,
           monthlyPaymentFormatted: NumberUtils.formatCurrency(monthlyPayment),
           totalPayment: monthlyPayment * months,

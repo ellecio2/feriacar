@@ -44,10 +44,13 @@ export class FinanceCompaniesService {
         role: UserRole.FINANCIERA,
       });
 
-      // Crear la financiera
+      // Crear la financiera - mapear interestRate a baseInterestRate
+      const { interestRate, maxFinanceMonths, ...otherCompanyData } = companyData;
       const financeCompany = this.financeCompanyRepository.create({
-        ...companyData,
+        ...otherCompanyData,
         userId: user.id,
+        baseInterestRate: interestRate,
+        maxFinanceMonths: maxFinanceMonths,
       });
 
       const savedCompany = await queryRunner.manager.save(financeCompany);
@@ -79,7 +82,13 @@ export class FinanceCompaniesService {
       throw new ConflictException('Ya existe una financiera con este RNC');
     }
 
-    const financeCompany = this.financeCompanyRepository.create(createDto);
+    // Mapear interestRate a baseInterestRate
+    const { interestRate, maxFinanceMonths, ...otherData } = createDto;
+    const financeCompany = this.financeCompanyRepository.create({
+      ...otherData,
+      baseInterestRate: interestRate,
+      maxFinanceMonths: maxFinanceMonths,
+    });
     return this.financeCompanyRepository.save(financeCompany);
   }
 
@@ -117,7 +126,15 @@ export class FinanceCompaniesService {
 
   async update(id: string, updateDto: UpdateFinanceCompanyDto): Promise<FinanceCompany> {
     const company = await this.findOne(id);
-    Object.assign(company, updateDto);
+    
+    // Mapear interestRate a baseInterestRate si está presente
+    const { interestRate, ...otherUpdates } = updateDto;
+    const updates = {
+      ...otherUpdates,
+      ...(interestRate !== undefined && { baseInterestRate: interestRate }),
+    };
+    
+    Object.assign(company, updates);
     return this.financeCompanyRepository.save(company);
   }
 
